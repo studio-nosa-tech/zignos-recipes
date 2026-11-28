@@ -375,6 +375,7 @@ SDDM の自動ログインが `pam_shells` で失敗しないようにした。
 | `depends` | 任意 | 実行時依存(**1行1パッケージ**)。`flag?pkg` の条件付き依存可 |
 | `makedepends` | 任意 | ビルド時のみの依存(1行1パッケージ)。`video_cards_iris?pkg` も可 |
 | `build_network` | 任意 | `1` / `0` でビルド時ネットワークをグローバル設定より優先 |
+| `update.conf` | 任意 | `zpkg bump` の上流検出メタデータ。無いレシピは自動更新の対象外 |
 | `upgrade_warning` | 任意 | `zpkg upgrade` が実行前に表示する注意メッセージ(複数行可) |
 | `revision` | 任意 | レシピ改訂番号(`-rN`)。**内容を変えたら上げる**(binpkg キーが変わり upgrade で配信される) |
 | `slot` / `provides` / `conflicts` | 任意 | 共存スロット / virtual 提供 / 競合。slot は `<name>@<slot>/` ディレクトリ名でも指定できる |
@@ -399,6 +400,39 @@ SDDM の自動ログインが `pam_shells` で失敗しないようにした。
 `>=foo@14-2.0` のように slot を指定できる。
 
 詳細は zignos リポジトリの [docs/design-pkg.md](https://github.com/studio-nosa-tech/zignos/blob/main/docs/design-pkg.md)。
+
+### バージョン更新メタデータ (update.conf)
+
+`update.conf` を置いたレシピだけが `zpkg bump` の自動検出対象になる。形式と
+キーは [zpkg の README](https://github.com/studio-nosa-tech/zpkg/blob/main/README.md)
+を参照。このツリーでは次のパッケージをパイロットとして設定している
+(2026-11-29)。
+
+| レシピ | TYPE | 備考 |
+|---|---|---|
+| `core/linux` | kernel | stable `SERIES=6.18` / testing `7.3` / unstable `mainline` + `PRERELEASE=1`。`COMPANION=linux-headers` |
+| `core/linux-headers` | manual | linux の COMPANION で更新。単独では自動検出しない |
+| `core/zpkg` | self | `--source` と明示バージョンで自己更新 |
+| `desktop/mesa` | url | stable `SERIES=26.2` / testing・unstable `26.3`(上流ブランチを維持) |
+| `desktop/hwdata` | github | タグ `v0.413` 形式 |
+| `desktop/tessa` | github | タグ `v0.2.5` 形式 |
+| `main/curl` | url | 全チャンネルで最新の 8.x を追跡 |
+
+更新の流れ:
+
+1. `zpkg bump --check --channel testing` で候補を確認する
+2. `zpkg bump mesa --channel testing --apply --build` で適用・ビルド検証する
+3. 必要なら `--commit`(または `--build --pr --yes`)でレビュー用ブランチを作る
+4. 起動確認後に unstable → testing → stable の順で昇格する
+
+`SERIES` は上流がブランチを維持するパッケージだけに設定する。curl / hwdata
+のように最新版しか保守されないものは `SERIES` を置かず、チャンネルごとに
+適用時期を選ぶ。`BUILD_REWRITE` は既定で有効。`$ZPKG_SRC/foo-1.2` のような
+ハードコードされたソースディレクトリは自動で書き換えるが、書き換えできない
+形ならエラーで停止する。
+
+`revision` は新バージョン適用時に削除される(チャンネル固有の改訂は引き継が
+ない)。同じ版でレシピだけ直したときは従来どおり revision を上げる。
 
 ## VIDEO_CARDS
 
