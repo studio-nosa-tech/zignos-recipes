@@ -25,22 +25,22 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout recipes
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: tree
 
       - name: Checkout zpkg
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: studio-nosa-tech/zpkg
           ref: main
           path: zpkg
 
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           go-version: 'stable'
-          cache-dependency-path: zpkg/go.sum
+          cache: false
 
       - name: Build zpkg
         working-directory: zpkg
@@ -110,7 +110,7 @@ jobs:
 
       - name: Upload plan
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: bump-plan
           path: ${{ runner.temp }}/bump.json
