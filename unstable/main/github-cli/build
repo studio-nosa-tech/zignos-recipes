@@ -1,0 +1,30 @@
+#!/bin/sh
+# github-cli — GitHub's official command-line tool (gh). Built from source
+# with the system Go; man pages and shell completions are generated from the
+# command tree so they always match the binary.
+set -e
+
+cd "$ZPKG_SRC/cli-$ZPKG_VERSION"
+
+export GOPATH="$ZPKG_WORKDIR/go"
+export GOCACHE="$ZPKG_WORKDIR/gocache"
+
+go build -trimpath -buildvcs=false \
+	-ldflags "-s -w -X github.com/cli/cli/v2/internal/build.Version=v$ZPKG_VERSION" \
+	-o gh ./cmd/gh
+
+install -Dm755 gh "$ZPKG_DESTROOT/usr/bin/gh"
+
+# Man pages are generated (they are not in the source tarball).
+go run ./cmd/gen-docs --man-page --doc-path share/man/man1
+install -d "$ZPKG_DESTROOT/usr/share/man/man1"
+install -m644 share/man/man1/*.1 "$ZPKG_DESTROOT/usr/share/man/man1/"
+
+# Shell completions from the freshly built binary.
+./gh completion -s bash > gh.bash
+./gh completion -s fish > gh.fish
+./gh completion -s zsh > _gh
+install -Dm644 gh.bash "$ZPKG_DESTROOT/usr/share/bash-completion/completions/gh"
+install -Dm644 gh.fish "$ZPKG_DESTROOT/usr/share/fish/vendor_completions.d/gh.fish"
+install -Dm644 _gh "$ZPKG_DESTROOT/usr/share/zsh/site-functions/_gh"
+install -Dm644 _gh "$ZPKG_DESTROOT/usr/share/zsh/vendor-completions/_gh"

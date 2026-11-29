@@ -53,7 +53,7 @@ man-db man-pages meson mpc mpdecimal mpfr ncurses ninja openrc openssh
 openssl patch pcre2 perl pkgconf procps python3 readline sed shadow tar
 texinfo tzdata util-linux xz zlib zpkg zstd
 
-### main/(stable 111 / testing 113 / unstable 113)
+### main/(stable 112 / testing 114 / unstable 114)
 
 curl expat fastfetch git htop iproute2 less libmnl nano rsync sudo tmux vim wget which
 dmidecode dosfstools efibootmgr efivar iw jq libnl libpcap lshw linux-firmware lsof ncdu pciutils
@@ -62,7 +62,7 @@ smartmontools socat strace sysstat tcpdump tree unzip wpa_supplicant zip
 networkmanager networkmanager-wifi
 # CLI tools added in M30 (network / build / archive / monitoring)
 ethtool iputils iperf mtr nmap whois
-automake ccache fzf libtool lua sqlite
+automake ccache fzf github-cli libtool lua sqlite
 7zip brotli entr lz4 nnn pigz pv
 age btop moreutils restic wireguard-tools xxhash zsh
 
@@ -417,6 +417,10 @@ SDDM の自動ログインが `pam_shells` で失敗しないようにした。
 | `desktop/hwdata` | github | タグ `v0.413` 形式 |
 | `desktop/tessa` | github | タグ `v0.2.5` 形式 |
 | `main/curl` | url | 全チャンネルで最新の 8.x を追跡 |
+| `main/github-cli` | github | `cli/cli` のタグ `v2.106.0` 形式 |
+
+`github-cli` は `gh` を提供し、`zpkg bump --pr` が PR を直接作成するために
+使う(未導入でもブランチの push と compare URL の表示までは行う)。
 
 更新の流れ:
 
