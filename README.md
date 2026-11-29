@@ -375,7 +375,7 @@ SDDM の自動ログインが `pam_shells` で失敗しないようにした。
 | `depends` | 任意 | 実行時依存(**1行1パッケージ**)。`flag?pkg` の条件付き依存可 |
 | `makedepends` | 任意 | ビルド時のみの依存(1行1パッケージ)。`video_cards_iris?pkg` も可 |
 | `build_network` | 任意 | `1` / `0` でビルド時ネットワークをグローバル設定より優先 |
-| `update.conf` | 任意 | `zpkg bump` の上流検出メタデータ。無いレシピは自動更新の対象外 |
+| `update.conf` | 任意 | `zpkg bump` の上流検出メタデータ。無い場合は `version` と `sources` から自動推論 |
 | `upgrade_warning` | 任意 | `zpkg upgrade` が実行前に表示する注意メッセージ(複数行可) |
 | `revision` | 任意 | レシピ改訂番号(`-rN`)。**内容を変えたら上げる**(binpkg キーが変わり upgrade で配信される) |
 | `slot` / `provides` / `conflicts` | 任意 | 共存スロット / virtual 提供 / 競合。slot は `<name>@<slot>/` ディレクトリ名でも指定できる |
@@ -403,10 +403,17 @@ SDDM の自動ログインが `pam_shells` で失敗しないようにした。
 
 ### バージョン更新メタデータ (update.conf)
 
-`update.conf` を置いたレシピだけが `zpkg bump` の自動検出対象になる。形式と
-キーは [zpkg の README](https://github.com/studio-nosa-tech/zpkg/blob/main/README.md)
-を参照。このツリーでは次のパッケージをパイロットとして設定している
-(2026-11-29)。
+`zpkg bump` は `update.conf` があればそれを優先し、無ければレシピの
+`version` と単一の `sources` から検出方法を自動推論する。GitHub の
+archive / release URL と、版を含むファイル名・版ディレクトリの一覧 URL に
+対応するため、全チャンネルの全レシピが `--check` の対象になる。推論できない
+メタパッケージ・複数ソース・コミット固定・独自形式のタグだけが `manual` に
+なり、`update.conf` を置けば検出に参加できる。`TYPE=manual` は明示的な除外。
+これが、**誰でも開発に協力できるわかりやすい仕組み**になっている。
+
+形式とキーは [zpkg の README](https://github.com/studio-nosa-tech/zpkg/blob/main/README.md)
+を参照。このツリーで明示的に `update.conf` を置いているレシピは次のとおり
+(2026-11-30)。
 
 | レシピ | TYPE | 備考 |
 |---|---|---|
@@ -418,6 +425,10 @@ SDDM の自動ログインが `pam_shells` で失敗しないようにした。
 | `desktop/tessa` | github | タグ `v0.2.5` 形式 |
 | `main/curl` | url | 全チャンネルで最新の 8.x を追跡 |
 | `main/github-cli` | github | `cli/cli` のタグ `v2.106.0` 形式 |
+
+これ以外のレシピは、推論できるものは `update.conf` 無しで自動推論される。
+推論できないものは `manual` になる。KDE Plasma や Qt のように版ディレクトリを
+持つ上流は、親ディレクトリの一覧から同じ系列の更新を探す。
 
 `github-cli` は `gh` を提供し、`zpkg bump --pr` が PR を直接作成するために
 使う(未導入でもブランチの push と compare URL の表示までは行う)。

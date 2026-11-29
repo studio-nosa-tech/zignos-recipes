@@ -15,14 +15,14 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: bump-check
-  cancel-in-progress: false
-
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: [stable, testing, unstable]
     steps:
       - name: Checkout recipes
         uses: actions/checkout@v7
@@ -46,44 +46,47 @@ jobs:
         working-directory: zpkg
         run: go build -trimpath -o "$RUNNER_TEMP/zpkg" ./cmd/zpkg
 
-      - name: Check upstream versions
+      - name: Check upstream versions (${{ matrix.channel }})
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           "$RUNNER_TEMP/zpkg" bump --check \
             --tree "$GITHUB_WORKSPACE/tree" \
-            --all-channels --json \
+            --channel "${{ matrix.channel }}" --json \
             --cache "$RUNNER_TEMP/cache" > "$RUNNER_TEMP/bump.json"
-          python3 - "$RUNNER_TEMP/bump.json" <<'PY'
+          python3 - "$RUNNER_TEMP/bump.json" "${{ matrix.channel }}" <<'PY'
           import json, os, sys
 
+          channel = sys.argv[2]
           with open(sys.argv[1], encoding="utf-8") as fh:
               plan = json.load(fh)
           items = plan.get("items", [])
           updates = [i for i in items if i.get("status") == "update"]
           manual = [i for i in items if i.get("status") == "manual"]
-          current = len(items) - len(updates) - len(manual)
+          errors = [i for i in items if i.get("status") == "error"]
+          current = len(items) - len(updates) - len(manual) - len(errors)
 
           lines = [
-              "## Upstream version check",
+              f"## Upstream version check — {channel}",
               "",
               f"- scanned: {len(items)}",
               f"- updates available: **{len(updates)}**",
-              f"- manual (needs a version or --source): {len(manual)}",
+              f"- inferred automatically: {sum(1 for i in items if i.get('inferred'))}",
+              f"- manual (add update.conf or pass a version): {len(manual)}",
+              f"- upstream errors: {len(errors)}",
               f"- up to date: {current}",
               "",
           ]
           rows = updates + manual
           if rows:
               lines += [
-                  "| channel | package | current | candidate | type | status | note |",
-                  "|---|---|---|---|---|---|---|",
+                  "| package | current | candidate | type | status | note |",
+                  "|---|---|---|---|---|---|",
               ]
               for i in rows:
                   lines.append(
-                      "| {channel} | `{package}` | {current} | {candidate} | {type} | {status} | {note} |".format(
-                          channel=i["channel"],
+                      "| `{package}` | {current} | {candidate} | {type} | {status} | {note} |".format(
                           package=i["package"],
                           current=i["current"],
                           candidate=i.get("candidate") or "—",
@@ -97,22 +100,29 @@ jobs:
                   "Apply on the build host, for example:",
                   "",
                   "```sh",
-                  "zpkg bump <pkg> --channel <ch> --apply --build",
+                  f"zpkg bump <pkg> --channel {channel} --apply --build",
                   "```",
               ]
           else:
               lines.append("All tracked recipes are up to date.")
+          if errors:
+              lines += ["", "### Upstream errors", "", "| package | note |", "|---|---|"]
+              for i in errors[:25]:
+                  lines.append("| `{package}` | {note} |".format(
+                      package=i["package"], note=i.get("note") or ""))
+              if len(errors) > 25:
+                  lines.append(f"| … | {len(errors) - 25} more in the artifact |")
           text = "\n".join(lines) + "\n"
           print(text)
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
               fh.write(text)
           PY
 
-      - name: Upload plan
+      - name: Upload plan (${{ matrix.channel }})
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: bump-plan
+          name: bump-plan-${{ matrix.channel }}
           path: ${{ runner.temp }}/bump.json
           if-no-files-found: warn
           retention-days: 14
