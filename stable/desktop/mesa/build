@@ -64,7 +64,7 @@ if [ "$need_llvm" = 1 ]; then
 	# installs /usr/lib/llvm-23, but a system may still have an older
 	# llvm-config in /usr/bin; prefer the newest llvm-* directory.
 	llvm_config=""
-	for candidate in $(ls -d /usr/lib/llvm-*/bin/llvm-config 2>/dev/null | sort -V -r); do
+	for candidate in $(ls -d /usr/lib/llvm*/bin/llvm-config 2>/dev/null | sort -V -r); do
 		[ -x "$candidate" ] || continue
 		version=$("$candidate" --version 2>/dev/null || true)
 		major=${version%%.*}
@@ -93,7 +93,7 @@ if [ "$need_llvm" = 1 ]; then
 	fi
 	if [ -z "$llvm_config" ]; then
 		echo "mesa: LLVM >= 18 is required for VIDEO_CARDS=$cards, but llvm-config was not found" >&2
-		echo "mesa: install the llvm package or add a working LLVM to /usr/lib/llvm-*/bin" >&2
+		echo "mesa: install the llvm package or add a working LLVM to /usr/lib/llvm*/bin" >&2
 		exit 1
 	fi
 	export PATH="$(dirname "$llvm_config"):$PATH"
