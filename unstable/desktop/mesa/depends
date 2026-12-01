@@ -11,6 +11,9 @@ libXfixes
 libxshmfence
 libXdamage
 libXxf86vm
+
+# Mesa links LLVM for the LLVM-backed Gallium drivers
+llvm
 # AMD and llvmpipe link libLLVM at runtime.
 video_cards_radeonsi?llvm
 video_cards_amdgpu?llvm
