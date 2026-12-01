@@ -66,9 +66,10 @@ if [ "$need_llvm" = 1 ]; then
 	# installs /usr/lib/llvm-23, but a system may still have an older
 	# llvm-config in /usr/bin; prefer the newest llvm-* directory.
 	llvm_config=""
-	for candidate in /usr/lib/llvm-23/bin/llvm-config /usr/lib/llvm/bin/llvm-config $(ls -d /usr/lib/llvm*/bin/llvm-config /usr/bin/llvm-config* 2>/dev/null | sort -V -r); do
+	for candidate in /usr/lib/llvm-23/bin/llvm-config /usr/lib/llvm/bin/llvm-config $(ls -d /usr/lib/llvm*/bin/llvm-config* /usr/bin/llvm-config* 2>/dev/null | sort -V -r); do
 		[ -x "$candidate" ] || continue
 		version=$("$candidate" --version 2>/dev/null || true)
+		version=${version#LLVM version }
 		major=${version%%.*}
 		case "$major" in
 			''|*[!0-9]*) continue ;;
@@ -82,6 +83,7 @@ if [ "$need_llvm" = 1 ]; then
 		candidate=$(command -v llvm-config 2>/dev/null || true)
 		if [ -n "$candidate" ] && [ -x "$candidate" ]; then
 			version=$("$candidate" --version 2>/dev/null || true)
+			version=${version#LLVM version }
 			major=${version%%.*}
 			case "$major" in
 				''|*[!0-9]*) ;;
