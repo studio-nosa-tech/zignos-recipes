@@ -62,9 +62,48 @@ gallium=$(printf '%s\n' "$gallium" | tr ' ' ',')
 gallium=${gallium#,}
 
 if [ "$need_llvm" = 1 ]; then
-	export PATH="/usr/lib/llvm-23/bin:$PATH"
-	export LD_LIBRARY_PATH="/usr/lib/llvm-23/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-	export LLVM_CONFIG="/usr/lib/llvm-23/bin/llvm-config"
+	# Locate LLVM instead of assuming one install prefix. The llvm recipe
+	# installs /usr/lib/llvm-23, but a system may still have an older
+	# llvm-config in /usr/bin; prefer the newest llvm-* directory.
+	llvm_config=""
+	for candidate in $(ls -d /usr/lib/llvm-*/bin/llvm-config 2>/dev/null | sort -V -r); do
+		[ -x "$candidate" ] || continue
+		version=$("$candidate" --version 2>/dev/null || true)
+		major=${version%%.*}
+		case "$major" in
+			''|*[!0-9]*) continue ;;
+		esac
+		if [ "$major" -ge 18 ]; then
+			llvm_config=$candidate
+			break
+		fi
+	done
+	if [ -z "$llvm_config" ]; then
+		candidate=$(command -v llvm-config 2>/dev/null || true)
+		if [ -n "$candidate" ] && [ -x "$candidate" ]; then
+			version=$("$candidate" --version 2>/dev/null || true)
+			major=${version%%.*}
+			case "$major" in
+				''|*[!0-9]*) ;;
+				*)
+					if [ "$major" -ge 18 ]; then
+						llvm_config=$candidate
+					fi
+					;;
+			esac
+		fi
+	fi
+	if [ -z "$llvm_config" ]; then
+		echo "mesa: LLVM >= 18 is required for VIDEO_CARDS=$cards, but llvm-config was not found" >&2
+		echo "mesa: install the llvm package or add a working LLVM to /usr/lib/llvm-*/bin" >&2
+		exit 1
+	fi
+	export PATH="$(dirname "$llvm_config"):$PATH"
+	export LLVM_CONFIG="$llvm_config"
+	llvm_libdir=$("$llvm_config" --libdir 2>/dev/null || true)
+	if [ -n "$llvm_libdir" ]; then
+		export LD_LIBRARY_PATH="$llvm_libdir${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+	fi
 	# The llvm package is the official static-only binary tarball: it has
 	# no libLLVM.so, so Mesa's LLVM dependency must link statically.
 	llvm_opts="-Dllvm=enabled -Dshared-llvm=disabled -Dspirv-tools=enabled"
