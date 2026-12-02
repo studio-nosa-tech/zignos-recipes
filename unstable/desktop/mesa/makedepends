@@ -11,3 +11,8 @@ llvm
 spirv-headers
 spirv-tools
 spirv-llvm-translator
+
+# llvm-config --system-libs links the CLC build tool (mesa_clc) against
+# libxml2 and the static libzstd.a from the zstd recipe.
+libxml2
+zstd
