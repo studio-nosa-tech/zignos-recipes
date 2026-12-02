@@ -17,11 +17,13 @@ cat > "$ZPKG_DESTROOT/usr/bin/discord" <<'WRAP'
 #!/bin/sh
 # Discord's Electron build needs these flags to receive IME text through
 # fcitx5 on Wayland. Without them the message box ignores Japanese input.
+# KWin exposes text-input-v3; older Electron defaults to v1, so force v3.
 if [ "${XDG_SESSION_TYPE:-}" = wayland ] || [ -n "${WAYLAND_DISPLAY:-}" ]; then
 	exec /opt/discord/discord \
 		--enable-features=UseOzonePlatform \
 		--ozone-platform=wayland \
-		--enable-wayland-ime "$@"
+		--enable-wayland-ime \
+		--wayland-text-input-version=3 "$@"
 fi
 exec /opt/discord/discord "$@"
 WRAP
