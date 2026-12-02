@@ -2,7 +2,10 @@
 # libxkbfile - XKB file handling (plasma-desktop keyboard KCM).
 set -e
 
-cd "$ZPKG_SRC/libxkbfile-1.2.0"
-./configure --prefix=/usr --libdir=/usr/lib --disable-static
-make
-make DESTDIR="$ZPKG_DESTROOT" install
+cd "$ZPKG_SRC/libxkbfile-$ZPKG_VERSION"
+rm -rf build
+# 1.2.0 switched from autotools to Meson; the release tarball has no
+# generated configure script.
+meson setup build --prefix=/usr --libdir=lib --buildtype=release
+ninja -C build
+DESTDIR="$ZPKG_DESTROOT" meson install -C build
