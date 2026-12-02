@@ -2,8 +2,9 @@
 # udisks2 — D-Bus storage daemon used by Plasma's Solid backend and the
 # device notifier. Built for OpenRC: the systemd unit and tmpfiles snippets
 # are disabled, and D-Bus activation (org.freedesktop.UDisks2) starts the
-# daemon on demand. LVM, iSCSI, Btrfs and libstoragemgmt integrations are
-# not shipped.
+# daemon on demand. LVM, iSCSI, Btrfs, libstoragemgmt and SMART
+# integrations are not shipped (libblockdev is built without its SMART
+# plugin).
 set -e
 
 cd "$ZPKG_SRC/udisks-$ZPKG_VERSION"
@@ -11,6 +12,7 @@ cd "$ZPKG_SRC/udisks-$ZPKG_VERSION"
 	--sysconfdir=/etc --localstatedir=/var \
 	--disable-static --disable-man --disable-introspection --disable-nls \
 	--disable-lvm2 --disable-iscsi --disable-btrfs --disable-lsm \
+	--disable-smart \
 	--with-systemdsystemunitdir=no --with-tmpfilesdir=no \
 	--with-udevdir=/usr/lib/udev \
 	--with-modloaddir=no --with-modprobedir=no
