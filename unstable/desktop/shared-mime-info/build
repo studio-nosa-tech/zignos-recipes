@@ -5,6 +5,7 @@ set -e
 
 cd "$ZPKG_SRC/shared-mime-info-2.5.1"
 rm -rf build
-meson setup build --prefix=/usr --libdir=lib --buildtype=release 	-Dupdate-mimedb=false 	-Dbuild-tests=false
+# build-spec only generates the (uninstalled) HTML spec and needs xmlto.
+meson setup build --prefix=/usr --libdir=lib --buildtype=release 	-Dupdate-mimedb=false 	-Dbuild-tests=false -Dbuild-spec=false
 ninja -C build
 DESTDIR="$ZPKG_DESTROOT" meson install -C build
