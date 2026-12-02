@@ -1,1 +1,3 @@
-https://download.savannah.gnu.org/releases/freetype/freetype-2.15.0.tar.xz
+# Savannah's geo-redirector has handed out unreachable mirrors
+# (ftp.cc.uoc.gr). SourceForge serves the same release tarball.
+https://downloads.sourceforge.net/project/freetype/freetype2/2.15.0/freetype-2.15.0.tar.xz
