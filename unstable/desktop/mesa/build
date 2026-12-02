@@ -7,6 +7,9 @@
 # iris_dri.so / virtio_gpu_dri.so and friends) when the X11 platform is
 # enabled, even for a Wayland-only session, so x11 is on. LLVM-dependent
 # drivers (radeonsi, r600, llvmpipe) and Vulkan are not enabled yet.
+# xlib-lease is Vulkan-only (VK_EXT_acquire_xlib_display), but upstream
+# defaults it to auto and it turns on with X11 + KMS/DRM, which would make
+# the build require libXrandr. Disable it explicitly instead.
 set -e
 
 cd "$ZPKG_SRC/mesa-$ZPKG_VERSION"
@@ -134,6 +137,7 @@ meson setup build --prefix=/usr --libdir=lib --buildtype=release \
 	-Dlibunwind=disabled \
 	-Dlmsensors=disabled \
 	-Dzstd=disabled \
-	-Dvideo-codecs=
+	-Dvideo-codecs= \
+	-Dxlib-lease=disabled
 ninja -C build
 DESTDIR="$ZPKG_DESTROOT" meson install -C build

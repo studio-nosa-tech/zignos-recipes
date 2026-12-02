@@ -7,7 +7,10 @@
 # Mesa 26 only builds the DRI megadriver (`dril`, which installs
 # iris_dri.so / virtio_gpu_dri.so and friends) when the X11 platform is
 # enabled, even for a Wayland-only session, so x11 is on. Vulkan is not
-# enabled yet; Plasma/KWin use the OpenGL/EGL path.
+# enabled yet; Plasma/KWin use the OpenGL/EGL path. xlib-lease is
+# Vulkan-only (VK_EXT_acquire_xlib_display), but upstream defaults it to
+# auto and it turns on with X11 + KMS/DRM, which would make the build
+# require libXrandr. Disable it explicitly instead.
 set -e
 
 cd "$ZPKG_SRC/mesa-$ZPKG_VERSION"
@@ -136,6 +139,7 @@ meson setup build --prefix=/usr --libdir=lib --buildtype=release \
 	-Dlibunwind=disabled \
 	-Dlmsensors=disabled \
 	-Dzstd=disabled \
-	-Dvideo-codecs=
+	-Dvideo-codecs= \
+	-Dxlib-lease=disabled
 ninja -C build
 DESTDIR="$ZPKG_DESTROOT" meson install -C build
