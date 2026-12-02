@@ -3,6 +3,10 @@
 set -e
 
 cd "$ZPKG_SRC/kholidays-$ZPKG_VERSION"
+# The release tarball vendors an old FlexLexer.h and its source directory
+# comes first in the include path. flex 2.7.5 generates scanners that need
+# the matching system header (yy_hold_ptr), so replace the vendored copy.
+cp /usr/include/FlexLexer.h src/parsers/plan2/FlexLexer.h
 cmake -S . -B build -G Ninja 	-DCMAKE_INSTALL_PREFIX=/usr 	-DCMAKE_INSTALL_LIBDIR=lib 	-DCMAKE_BUILD_TYPE=Release 	-DBUILD_TESTING=OFF 	-DBUILD_HTML_DOCS=OFF 	-DBUILD_MAN_DOCS=OFF 	-DBUILD_PYTHON_BINDINGS=OFF 	-DWITH_X11=OFF 	-DBUILD_QTHELP_DOCS=OFF
 cmake --build build
 DESTDIR="$ZPKG_DESTROOT" cmake --install build
