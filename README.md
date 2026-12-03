@@ -2,6 +2,12 @@
 
 ZIGNOS のレシピツリー(Gentoo の gentoo/gentoo リポジトリ相当)。
 
+## コミュニティ
+
+質問は [Discord](https://discord.gg/YSVZM5jH75) または
+[ZIGNOS フォーラム](https://github.com/studio-nosa-tech/zignos/discussions)、
+レシピの不具合は [Issue](https://github.com/studio-nosa-tech/zignos-recipes/issues) へ。
+
 ## チャンネル構成
 
 レシピツリーは3つのリリースチャンネルを持つ。各チャンネルは同じ
