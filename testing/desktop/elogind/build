@@ -8,6 +8,8 @@ cd "$ZPKG_SRC/elogind-257.16"
 # userdb.c still references its symbols. Keep the translation unit in the
 # shared library without installing the NSS module.
 sed -i "s/if get_option('nss-elogind') != false/if true/" src/shared/meson.build
-meson setup build 	--prefix=/usr --libdir=lib --sysconfdir=/etc --localstatedir=/var 	--buildtype=release 	-Dpam=enabled -Dacl=disabled -Daudit=disabled -Dselinux=disabled 	-Dpolkit=disabled -Dvarlink=false -Duserdb=false -Dnss-elogind=false 	-Dman=disabled -Dhtml=disabled -Dtests=false -Dtranslations=false 	-Dpamconfdir=/etc/pam.d -Dpamlibdir=/usr/lib/security 	-Dsysvinit-path=/etc/init.d
+# polkit is auto-detected. The first build (before polkit is installed)
+# disables it; rebuild_after=polkit runs this step again with polkit present.
+meson setup build 	--prefix=/usr --libdir=lib --sysconfdir=/etc --localstatedir=/var 	--buildtype=release 	-Dpam=enabled -Dacl=disabled -Daudit=disabled -Dselinux=disabled 	-Dvarlink=false -Duserdb=false -Dnss-elogind=false 	-Dman=disabled -Dhtml=disabled -Dtests=false -Dtranslations=false 	-Dpamconfdir=/etc/pam.d -Dpamlibdir=/usr/lib/security 	-Dsysvinit-path=/etc/init.d
 ninja -C build
 DESTDIR="$ZPKG_DESTROOT" meson install -C build

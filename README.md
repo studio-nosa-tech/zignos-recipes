@@ -374,6 +374,8 @@ SDDM の自動ログインが `pam_shells` で失敗しないようにした。
 | `build` | 必須 | ビルドスクリプト(恒久 shell、destroot 契約) |
 | `depends` | 任意 | 実行時依存(**1行1パッケージ**)。`flag?pkg` の条件付き依存可 |
 | `makedepends` | 任意 | ビルド時のみの依存(1行1パッケージ)。`video_cards_iris?pkg` も可 |
+| `postdepends` | 任意 | 選択上必要な実行時依存。ビルド順には入れない(PDEPEND 相当) |
+| `rebuild_after` | 任意 | このパッケージが plan 内で入ったら、全インストール後に再ビルドするトリガ |
 | `build_network` | 任意 | `1` / `0` でビルド時ネットワークをグローバル設定より優先 |
 | `update.conf` | 任意 | `zpkg bump` の上流検出メタデータ。無い場合は `version` と `sources` から自動推論 |
 | `upgrade_warning` | 任意 | `zpkg upgrade` が実行前に表示する注意メッセージ(複数行可) |
@@ -472,6 +474,23 @@ xrandr libXrandr
 ビルドオプションで無効化される依存の誤検知を避けるため、**そのレシピの
 `depends` / `makedepends` に実際に宣言されている依存だけ**をブロック対象に
 する。soname 変更の検出は未対応(別途、ビルド成果物の比較を検討)。
+
+### 二段ビルド (postdepends / rebuild_after)
+
+elogind と polkit のように相互にビルド依存する組み合わせでは、`postdepends`
+を使うと選択上は依存させたままビルド順の循環を避けられます。`rebuild_after`
+は「このパッケージが同じ plan に入ったら、全インストール後に owner を
+再ビルドする」トリガです。
+
+- 1 回目はトリガ無しでビルドし、2 回目を最終成果物にする
+- 1 回目の binpkg は保存しない
+- `post_install` は 1 回目と 2 回目の両方で実行されるため冪等にする
+- トリガは同じ plan 内のパッケージだけ
+- ヘッダ/ABI を変える用途には使えない(依存パッケージのビルド順は変えない)
+- `zpkg build`(インストールしない)は二段ビルドしない
+
+elogind は `rebuild_after=polkit` だけを使い、polkit は Plasma 側が引く。
+stage3/base に polkit を強制しない。
 
 ## VIDEO_CARDS
 
