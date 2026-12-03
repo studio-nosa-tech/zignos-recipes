@@ -9,17 +9,17 @@ ZIGNOS のレシピツリー(Gentoo の gentoo/gentoo リポジトリ相当)。
 
 ```
 zignos-recipes/
-├── stable/{core,main,desktop}     # 安定版。既定。stage3/イメージに同梱
-├── testing/{core,main,desktop}    # 次期 stable の検証
+├── stable/{core,main,desktop}     # 安定版。既定。stage3 に同梱
+├── testing/{core,main,desktop}    # 次期 stable の検証。Live ISO のベース
 └── unstable/{core,main,desktop}   # 開発中の最新版
 ```
 
 | チャンネル | パッケージ数 | 内容 |
 |---|---|---|
-| `stable/` | **451** | 安定版。`zpkg` の既定 |
-| `testing/` | **461** | stable 候補。まずここで検証する |
-| `unstable/` | **461** | 開発中。破壊的変更を含み得る |
-| **合計** | **1373** | stable は LTS 系列、testing/unstable は新しい依存を含む |
+| `stable/` | **452** | 安定版。`zpkg` の既定。stage3 に同梱 |
+| `testing/` | **462** | stable 候補。まずここで検証する。Live ISO のベース |
+| `unstable/` | **462** | 開発中。破壊的変更を含み得る |
+| **合計** | **1376** | stable は LTS 系列、testing/unstable は新しい依存を含む |
 
 `core/` と `main/` はチャンネル間で同じ内容を基本とする。ただし **`core/linux`
 はチャンネルごとに系列が分岐**する: stable は Linux LTS、testing は最新安定版、
@@ -35,9 +35,9 @@ testing は最新安定版、unstable は RC / beta / git snapshot を含む挑�
 | カテゴリ | stable | testing / unstable | 内容 |
 |---|---|---|---|
 | `core/` | **78** | **78** | ベースシステム + ビルドツール一式(base.list の大半) |
-| `main/` | **112** | **114** | CLI・システム管理パッケージ + firmware(好みで追加インストール) |
+| `main/` | **113** | **115** | CLI・システム管理パッケージ + firmware(好みで追加インストール) |
 | `desktop/` | **261** | **269** | GUI(KDE Plasma 6 / KF6 / Qt6 / Xwayland+GLX / Mesa / PipeWire / plasma-nm / powerdevil / UDisks2 / KDE アプリ / Spectacle / kio-extras / Flatpak + xdg-desktop-portal / Tessa) |
-| **合計** | **451** | **461** | うち **37 が `zignos-build/base.list` のトップレベル** |
+| **合計** | **452** | **462** | うち **39 が `zignos-build/base.list` のトップレベル** |
 
 `base.list` はトップレベルだけを列挙する(Gentoo の `@system` 相当の最小構成)。
 依存と makedepends は zpkg が解決して自動で入れる。sudo / doas / SSH / エディタは
@@ -493,18 +493,38 @@ Mesa の CLC を使うため `llvm` / `spirv-headers` / `spirv-tools` /
 
 ## 署名
 
-配布用のレシピツリーは `zpkg sign-recipes` で署名する。
+`main` への各コミットは、レシピツリー全体の manifest に署名して push する。
+秘密鍵はリポジトリに置かず、**オフライン USB** で管理する。
+鍵の生成手順と fingerprint の扱いは [`keys/README.md`](keys/README.md) を参照。
 
 ```sh
-zpkg sign-recipes --key ~/zignos-signing.key \
-  --generation 42 --expires 90d .
+# 変更を作り、いったん全部 stage する(未追跡ファイルを残さない)
+git add -A
+
+# USB をマウントして署名(manifest と .sig が更新・stage される)
+ZIGNOS_SIGNING_KEY=/media/zignos-signing/zignos-recipes.key \
+  scripts/sign-recipes.sh
+
+# コミットし、push 前に検証
+git commit -m "..."
+scripts/verify-recipes.sh
+git push origin main
 ```
 
-`recipes.manifest`(全 regular file の path / sha256 / size / mode)と
-`recipes.manifest.sig` が生成される。この 2 ファイルはリリース時に生成する
-もので、リポジトリにはコミットしない(`.gitignore` 済み)。`zpkg sync` は
-manifest の署名・全ファイル・余計なファイルを検証してからツリーを置換する。
-公式署名鍵の運用開始までは、未署名ツリーに `--allow-unsigned` が必要。
+- `recipes.manifest` — 全チャンネルの全 regular file の path / sha256 / size / mode
+- `recipes.manifest.sig` — manifest の実バイト列への Ed25519 署名
+- `keys/recipes-signing.pub` — 検証に使う公式公開鍵(秘密鍵はコミットしない)
+- `generation` は前回から自動で +1、期限は既定 180 日
+- 変更が無くても期限前に再署名コミットが必要
+- CI(`.github/workflows/verify-recipes.yml`)が `main` への push で
+  `scripts/verify-recipes.sh` と同じ検証を行う
+- `git config core.hooksPath .githooks` を一度実行すると、`main` への push 前に
+  pre-push フックが同じ検証を行う
+
+外部コントリビューターの PR は署名できないため、レビュー後にメンテナが
+マージし、そのコミットで署名を付ける。`zpkg sync` は manifest の署名・
+全ファイル・余計なファイルを検証してからツリーを置換する。
+公式鍵の公開前は、未署名ツリーに `--allow-unsigned` が必要。
 
 ## 再現性
 

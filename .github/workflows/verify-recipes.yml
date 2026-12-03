@@ -1,0 +1,58 @@
+name: Verify recipe signature
+
+# main への各 push は署名済みでなければならない。PR はメンテナがマージ後に
+# 署名するため、ここでは検証しない。
+on:
+  push:
+    branches: [main]
+  schedule:
+    # 期限切れ(既定 180 日)を早めに検出する
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout recipes
+        uses: actions/checkout@v7
+        with:
+          path: tree
+
+      - name: Checkout zpkg
+        uses: actions/checkout@v7
+        with:
+          repository: studio-nosa-tech/zpkg
+          ref: main
+          path: zpkg
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: 'stable'
+          cache: false
+
+      - name: Build zpkg
+        working-directory: zpkg
+        run: go build -trimpath -o "$RUNNER_TEMP/zpkg" ./cmd/zpkg
+
+      - name: Check for the published signing key
+        id: key
+        run: |
+          set -euo pipefail
+          if [ -f tree/keys/recipes-signing.pub ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::keys/recipes-signing.pub is not published yet; skipping signature verification"
+          fi
+
+      - name: Verify signature, generation, expiry and every file
+        if: steps.key.outputs.present == 'true'
+        env:
+          ZPKG: ${{ runner.temp }}/zpkg
+        run: tree/scripts/verify-recipes.sh
