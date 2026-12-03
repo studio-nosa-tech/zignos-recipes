@@ -449,6 +449,30 @@ archive / release URL と、版を含むファイル名・版ディレクトリ�
 `revision` は新バージョン適用時に削除される(チャンネル固有の改訂は引き継が
 ない)。同じ版でレシピだけ直したときは従来どおり revision を上げる。
 
+### 依存の最低バージョン検査 (pkgconfig.map)
+
+`zpkg bump --apply` は新しいソースの `configure.ac` / `CMakeLists.txt` /
+`meson.build` から最低依存バージョンを抽出し、`depends` / `makedepends` に
+ある依存が tree の版で満たせるか確認する。不足していれば recipe を書かずに
+停止する(`--ignore-requirements` で上書き可能)。明示パッケージの
+`--check --check-deps` でも同じ検査ができる。
+
+pkg-config / CMake のモジュール名とレシピ名の対応はツリー直下の
+`pkgconfig.map` に書く。zpkg に組み込みの既定表があり、このファイルが
+上書きする。
+
+```
+# module recipe
+libxml-2.0 libxml2
+x11 libX11
+xrandr libXrandr
+```
+
+対応が見つからないモジュールは警告になり、ブロックしない。条件付き依存や
+ビルドオプションで無効化される依存の誤検知を避けるため、**そのレシピの
+`depends` / `makedepends` に実際に宣言されている依存だけ**をブロック対象に
+する。soname 変更の検出は未対応(別途、ビルド成果物の比較を検討)。
+
 ## VIDEO_CARDS
 
 GPU ドライバは個人の環境で異なるため、Mesa の Gallium ドライバは

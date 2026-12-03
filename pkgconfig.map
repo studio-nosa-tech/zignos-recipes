@@ -1,0 +1,87 @@
+# pkg-config module / CMake package name -> ZIGNOS recipe
+#
+# zpkg bump reads this when checking the minimum dependency versions in a
+# new upstream release. Built-in defaults cover common modules; entries here
+# override them. Unknown modules are reported as warnings, not blockers.
+#
+# Format: <module> <recipe>   (keys are matched case-insensitively)
+
+# XML / core
+libxml-2.0 libxml2
+libxml2 libxml2
+libxslt libxslt
+expat expat
+zlib zlib
+libffi libffi
+pcre2 pcre2
+libpcre2-8 pcre2
+
+# X11 / Wayland
+x11 libX11
+xext libXext
+xfixes libXfixes
+xrandr libXrandr
+xdamage libXdamage
+xxf86vm libXxf86vm
+xshmfence libxshmfence
+xcb libxcb
+xkbcommon libxkbcommon
+xproto xorgproto
+kbproto xorgproto
+wayland-client wayland
+wayland-server wayland
+wayland-egl wayland
+wayland-protocols wayland-protocols
+libdrm libdrm
+
+# GLib / desktop
+glib-2.0 glib
+gobject-2.0 glib
+gio-2.0 glib
+gmodule-2.0 glib
+gtk+-3.0 gtk3
+gdk-pixbuf-2.0 gdk-pixbuf
+pango pango
+cairo cairo
+pixman-1 pixman
+harfbuzz harfbuzz
+freetype2 freetype
+fontconfig fontconfig
+libpng libpng
+libpng16 libpng
+libjpeg libjpeg-turbo
+libudev eudev
+libsystemd elogind
+
+# Qt / KDE
+qt6 qtbase
+qt6core qtbase
+qt6gui qtbase
+qt6widgets qtbase
+qt6qml qtdeclarative
+qt6quick qtdeclarative
+ecm extra-cmake-modules
+
+# storage / system
+libblockdev libblockdev
+libblockdev-smart libblockdev
+mount util-linux
+blkid util-linux
+uuid util-linux
+libcap libcap
+libelf elfutils
+libarchive libarchive
+openssl openssl
+sqlite3 sqlite
+libcurl curl
+libatasmart libatasmart
+cryptsetup cryptsetup
+libnvme libnvme
+libbytesize libbytesize
+dbus-1 dbus
+ncursesw ncurses
+readline readline
+python3 python3
+python python3
+perl perl
+gettext gettext
