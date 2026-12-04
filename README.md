@@ -448,6 +448,14 @@ archive / release URL と、版を含むファイル名・版ディレクトリ�
 3. 必要なら `--commit`(または `--build --pr --yes`)でレビュー用ブランチを作る
 4. 起動確認後に unstable → testing → stable の順で昇格する
 
+全レシピをまとめて適用する場合は `--all-packages` を使う。`manual` / `blocked`
+などのレシピは変更せずに一覧へ残り、`--pr` なら適用分が 1 本の PR にまとまる。
+
+```sh
+zpkg bump --all-packages --channel testing --apply --build
+zpkg bump --all-packages --all-channels --apply --build --pr --yes
+```
+
 `SERIES` は上流がブランチを維持するパッケージだけに設定する。curl / hwdata
 のように最新版しか保守されないものは `SERIES` を置かず、チャンネルごとに
 適用時期を選ぶ。`BUILD_REWRITE` は既定で有効。`$ZPKG_SRC/foo-1.2` のような
