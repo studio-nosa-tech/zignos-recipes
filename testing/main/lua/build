@@ -7,7 +7,7 @@
 # library plus a lua5.4.pc for system-lua builds.
 set -e
 
-cd "$ZPKG_SRC/lua-5.4.9"
+cd "$ZPKG_SRC/lua-5.5.1"
 
 make -j"$(nproc)" linux MYCFLAGS="-fPIC"
 make install INSTALL_TOP="$ZPKG_DESTROOT/usr"
