@@ -1,1 +1,4 @@
+autoconf
+automake
 gperf
+libtool

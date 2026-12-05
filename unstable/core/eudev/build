@@ -7,6 +7,9 @@
 set -e
 
 cd "$ZPKG_SRC/eudev-$ZPKG_VERSION"
+# The GitHub tag archive is a source checkout without generated autotools
+# files (the release tarball has no asset for v3.3.1). Regenerate configure.
+autoreconf -f -i -s
 ./configure --prefix=/usr              \
             --sysconfdir=/etc          \
             --localstatedir=/var       \
