@@ -3,7 +3,7 @@
 # imports packaging.version (distutils is gone in Python 3.14).
 set -e
 
-cd "$ZPKG_SRC/packaging-26.3"
+cd "$ZPKG_SRC/packaging-$ZPKG_VERSION"
 purelib=$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
 install -d "$ZPKG_DESTROOT$purelib"
 cp -a src/packaging "$ZPKG_DESTROOT$purelib/"

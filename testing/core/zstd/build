@@ -4,6 +4,6 @@
 # zstd::libzstd_static, which SPIRV-LLVM-Translator needs at configure time.
 set -e
 
-cd "$ZPKG_SRC/zstd-1.5.7"
+cd "$ZPKG_SRC/zstd-1.6.0"
 make prefix=/usr
 make prefix=/usr DESTDIR="$ZPKG_DESTROOT" install

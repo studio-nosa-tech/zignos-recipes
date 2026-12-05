@@ -3,7 +3,7 @@
 # (the build-time shader compiler for iris/crocus).
 set -e
 
-cd "$ZPKG_SRC/SPIRV-Tools-2026.4"
+cd "$ZPKG_SRC/SPIRV-Tools-2026.5"
 cmake -S . -B build -G Ninja \
 	-DCMAKE_INSTALL_PREFIX=/usr \
 	-DCMAKE_INSTALL_LIBDIR=lib \

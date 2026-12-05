@@ -3,11 +3,11 @@
 # source and the pre-generated man pages from doc/ are installed.
 set -e
 
-cd "$ZPKG_SRC/age-1.3.2"
+cd "$ZPKG_SRC/age-1.4.0"
 export GOPATH="$ZPKG_WORKDIR/go"
 export GOCACHE="$ZPKG_WORKDIR/gocache"
-go build -trimpath -ldflags "-X main.Version=v1.3.2" -o age ./cmd/age
-go build -trimpath -ldflags "-X main.Version=v1.3.2" -o age-keygen ./cmd/age-keygen
+go build -trimpath -ldflags "-X main.Version=v1.4.0" -o age ./cmd/age
+go build -trimpath -ldflags "-X main.Version=v1.4.0" -o age-keygen ./cmd/age-keygen
 
 install -Dm755 age "$ZPKG_DESTROOT/usr/bin/age"
 install -Dm755 age-keygen "$ZPKG_DESTROOT/usr/bin/age-keygen"

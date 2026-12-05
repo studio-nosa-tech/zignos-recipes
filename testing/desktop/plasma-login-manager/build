@@ -1,5 +1,5 @@
 #!/bin/sh
-# Plasma Login Manager 6.8.3 for OpenRC + elogind.
+# Plasma Login Manager 6.8.4 for OpenRC + elogind.
 #
 # Upstream targets systemd: it launches the greeter through systemd user
 # units and installs a systemd service. ZIGNOS starts the daemon from an

@@ -6,6 +6,6 @@
 # upstream's /sbin default.
 set -e
 
-cd "$ZPKG_SRC/iproute2-6.19.0"
+cd "$ZPKG_SRC/iproute2-7.3.0"
 make -j"$(nproc)" SBINDIR=/usr/sbin
 make DESTDIR="$ZPKG_DESTROOT" SBINDIR=/usr/sbin install

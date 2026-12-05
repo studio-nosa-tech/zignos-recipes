@@ -1,5 +1,5 @@
 #!/bin/sh
-# Union — QtQuick/Kirigami style engine (Plasma 6.8.3).
+# Union — QtQuick/Kirigami style engine (Plasma 6.8.4).
 # The optional CSS and PlasmaSVG input plugins are disabled: the style KCM
 # in plasma-workspace only links Union::Union, so the Rust CSS parser and
 # ryml dependencies stay out of the tree.

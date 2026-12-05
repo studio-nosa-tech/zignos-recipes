@@ -1,5 +1,5 @@
 #!/bin/sh
-# libkexiv2 — Exiv2-based image metadata library (KDE Gear 26.11.80).
+# libkexiv2 — Exiv2-based image metadata library (KDE Gear 26.11.90).
 # Plasma's image wallpaper plugin reads EXIF data through KExiv2Qt6.
 set -e
 

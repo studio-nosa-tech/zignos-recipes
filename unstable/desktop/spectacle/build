@@ -1,5 +1,5 @@
 #!/bin/sh
-# Spectacle — KDE screenshot utility (Plasma 6.8.3).
+# Spectacle — KDE screenshot utility (Plasma 6.8.4).
 set -e
 
 cd "$ZPKG_SRC/spectacle-$ZPKG_VERSION"

@@ -2,7 +2,7 @@
 # KDE Plasma 6.6.7 component (stable channel).
 set -e
 
-cd "$ZPKG_SRC/plasma-wayland-protocols-1.22.0"
+cd "$ZPKG_SRC/plasma-wayland-protocols-1.23.0"
 cmake -S . -B build -G Ninja \
 	-DCMAKE_INSTALL_PREFIX=/usr \
 	-DCMAKE_INSTALL_LIBDIR=lib \

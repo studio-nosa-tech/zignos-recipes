@@ -3,7 +3,7 @@
 # The bundled uthash is used because ZIGNOS does not package it.
 set -e
 
-cd "$ZPKG_SRC/xcb-imdkit-1.0.9"
+cd "$ZPKG_SRC/xcb-imdkit-1.0.11"
 cmake -S . -B build -G Ninja \
 	-DCMAKE_INSTALL_PREFIX=/usr \
 	-DCMAKE_INSTALL_LIBDIR=lib \

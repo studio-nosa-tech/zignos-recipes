@@ -1,5 +1,5 @@
 #!/bin/sh
-# Ark — KDE archive manager (KDE Gear 26.11.80).
+# Ark — KDE archive manager (KDE Gear 26.11.90).
 #
 # Ark ships a handbook that needs KF6DocTools. ZIGNOS does not carry the
 # DocBook XML/XSL stack, so BUILD_DOC is off; the application itself is

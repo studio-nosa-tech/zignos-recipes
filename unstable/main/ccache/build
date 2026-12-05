@@ -4,7 +4,7 @@
 # (redis/http) are disabled: they need extra libraries for no gain here.
 set -e
 
-cd "$ZPKG_SRC/ccache-4.14.3"
+cd "$ZPKG_SRC/ccache-4.14.4"
 
 cmake -S . -B build \
 	-DCMAKE_BUILD_TYPE=Release \
