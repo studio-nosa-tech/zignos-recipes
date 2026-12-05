@@ -1,8 +1,11 @@
 #!/bin/sh
-# ncdu — interactive disk usage explorer.
+# ncdu 2.x is a Zig implementation. It requires the Zig 0.14 build API, so
+# use the pinned zig@0.14 toolchain instead of the default Zig 0.17.
 set -e
 
 cd "$ZPKG_SRC/ncdu-$ZPKG_VERSION"
-./configure --prefix=/usr
-make -j"$(nproc)"
-make DESTDIR="$ZPKG_DESTROOT" install
+zig-0.14 build --release=fast -Dstrip \
+	--cache-dir "$ZPKG_WORKDIR/zig-cache" \
+	--global-cache-dir "$ZPKG_WORKDIR/zig-global-cache"
+install -Dm755 zig-out/bin/ncdu "$ZPKG_DESTROOT/usr/bin/ncdu"
+install -Dm644 ncdu.1 "$ZPKG_DESTROOT/usr/share/man/man1/ncdu.1"
