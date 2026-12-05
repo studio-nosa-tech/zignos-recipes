@@ -450,6 +450,8 @@ archive / release URL と、版を含むファイル名・版ディレクトリ�
 
 全レシピをまとめて適用する場合は `--all-packages` を使う。`manual` / `blocked`
 などのレシピは変更せずに一覧へ残り、`--pr` なら適用分が 1 本の PR にまとまる。
+`--build` は depends / makedepends の不足を先に検出し、該当レシピを `blocked`
+にして他を続行する。
 
 ```sh
 zpkg bump --all-packages --channel testing --apply --build
