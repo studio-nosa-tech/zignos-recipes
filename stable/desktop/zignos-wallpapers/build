@@ -1,0 +1,16 @@
+#!/bin/sh
+# zignos-wallpapers — official ZIGNOS wallpaper set.
+set -e
+
+rm -rf "$ZPKG_WORKDIR/zignos-wallpapers-$ZPKG_VERSION"
+tar -C "$ZPKG_WORKDIR" -xf \
+	"$ZPKG_RECIPE_DIR/zignos-wallpapers-$ZPKG_VERSION.tar.xz"
+src="$ZPKG_WORKDIR/zignos-wallpapers-$ZPKG_VERSION"
+
+install -d "$ZPKG_DESTROOT/usr/share/wallpapers"
+for dir in "$src"/ZIGNOS-*; do
+	[ -d "$dir" ] || continue
+	cp -a "$dir" "$ZPKG_DESTROOT/usr/share/wallpapers/"
+done
+install -Dm644 "$src/LICENSE" \
+	"$ZPKG_DESTROOT/usr/share/licenses/zignos-wallpapers/LICENSE"
