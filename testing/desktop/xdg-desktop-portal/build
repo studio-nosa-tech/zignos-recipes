@@ -1,8 +1,7 @@
 #!/bin/sh
 # xdg-desktop-portal — portal frontend used by Flatpak apps. systemd user
 # units are disabled; D-Bus activation is used. The Flatpak interface XML
-# is built from the installed flatpak package. 1.22 dropped the libportal
-# option and renamed docbook-docs/pytest to documentation/tests.
+# is built from the installed flatpak package.
 set -e
 
 cd "$ZPKG_SRC/xdg-desktop-portal-$ZPKG_VERSION"
@@ -12,9 +11,9 @@ sed -i 's/pw_registry_add_listener (remote->registry,/pw_registry_add_listener (
 
 rm -rf build
 meson setup build --prefix=/usr --libdir=lib --buildtype=release \
-	-Dsystemd=disabled -Dgeoclue=disabled \
-	-Ddocumentation=disabled -Dman-pages=disabled -Dtests=disabled \
-	-Dinstalled-tests=false -Dsandboxed-image-validation=enabled \
+	-Dsystemd=disabled -Dlibportal=disabled -Dgeoclue=disabled \
+	-Ddocbook-docs=disabled -Dman-pages=disabled -Dpytest=disabled \
+	-Dinstalled-tests=false -Dsandboxed-image-validation=true \
 	-Dflatpak-interfaces=enabled
 ninja -C build
 DESTDIR="$ZPKG_DESTROOT" meson install -C build --no-rebuild
