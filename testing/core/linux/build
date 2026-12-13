@@ -41,7 +41,7 @@ done
 for sym in CONFIG_CFG80211=m CONFIG_MAC80211=m \
            CONFIG_IWLWIFI=m CONFIG_IWLMVM=m \
            CONFIG_MT7921E=m CONFIG_RTW89=m \
-           CONFIG_ATH11K=m CONFIG_BRCMFMAC=m; do
+           CONFIG_MT7925E=m CONFIG_RTW89_8851BE=m \n           CONFIG_RTW89_8852AE=m CONFIG_RTW89_8852BE=m \n           CONFIG_RTW89_8852CE=m CONFIG_RTW89_8922AE=m \n           CONFIG_ATH11K=m CONFIG_BRCMFMAC=m; do
 	grep -qx "$sym" .config || {
 		echo "linux: $sym missing from the merged config" >&2
 		exit 1
@@ -75,7 +75,7 @@ done
 # dropped parent does not silently bring the problem back.
 for sym in CONFIG_MOUSE_PS2=y CONFIG_MOUSE_PS2_ELANTECH=y \
            CONFIG_MOUSE_PS2_SYNAPTICS=y CONFIG_I2C_HID=y \
-           CONFIG_I2C_HID_ACPI=m CONFIG_HID_MULTITOUCH=m; do
+           CONFIG_I2C_HID_ACPI=y CONFIG_HID_MULTITOUCH=m \n           CONFIG_I2C=y CONFIG_I2C_DESIGNWARE_PLATFORM=y \n           CONFIG_PINCTRL_AMD=y CONFIG_MOUSE_ELAN_I2C=m \n           CONFIG_MOUSE_SYNAPTICS_I2C=m; do
 	grep -qx "$sym" .config || {
 		echo "linux: $sym missing from the merged config" >&2
 		exit 1
